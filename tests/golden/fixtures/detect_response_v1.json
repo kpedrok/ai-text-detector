@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "document": {
+    "ai_probability": 0.8581,
+    "confidence_interval": [
+      0.6581,
+      1.0
+    ],
+    "band": "likely_ai",
+    "confidence": "low",
+    "word_count": 68
+  },
+  "sentences": [
+    {
+      "text": "The committee met on Tuesday to discuss the proposal in detail.",
+      "start": 0,
+      "end": 63,
+      "ai_probability": 0.8581,
+      "band": "likely_ai"
+    },
+    {
+      "text": "Several members raised concerns about the projected costs and the timeline.",
+      "start": 64,
+      "end": 139,
+      "ai_probability": 0.8581,
+      "band": "likely_ai"
+    },
+    {
+      "text": "After two hours of debate, a revised version was drafted and circulated.",
+      "start": 140,
+      "end": 212,
+      "ai_probability": 0.8581,
+      "band": "likely_ai"
+    },
+    {
+      "text": "The secretary recorded each amendment as it was accepted or rejected.",
+      "start": 213,
+      "end": 282,
+      "ai_probability": 0.8581,
+      "band": "likely_ai"
+    },
+    {
+      "text": "A final vote was scheduled for the following week, pending legal review.",
+      "start": 283,
+      "end": 355,
+      "ai_probability": 0.8581,
+      "band": "likely_ai"
+    },
+    {
+      "text": "Members agreed the revised proposal addressed most of the original objections.",
+      "start": 356,
+      "end": 434,
+      "ai_probability": 0.8581,
+      "band": "likely_ai"
+    }
+  ],
+  "model_versions": {
+    "ensemble": "v1",
+    "calibration": "calibration_test",
+    "binoculars_profile": "small",
+    "binoculars_models": "HuggingFaceTB/SmolLM2-360M / HuggingFaceTB/SmolLM2-360M-Instruct",
+    "classifier": "desklib/ai-text-detector-v1.01@5fdea974cd42"
+  },
+  "caveats": [
+    "AI detectors are probabilistic and produce false positives; this score must not be the sole basis for an academic-integrity decision.",
+    "Text by non-native English writers is statistically more likely to be misclassified as AI-generated.",
+    "Edited or paraphrased AI text, and human text polished with AI tools, blur this distinction.",
+    "Scores on texts under ~150 words are unreliable; this text is short, so the confidence interval has been widened."
+  ]
+}
