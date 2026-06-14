@@ -7,6 +7,10 @@ to explain how it works, modify it confidently, and rebuild it from scratch.
 How to read it: parts 1–5 are concepts (read once, slowly), parts 6–8 map the
 actual code, part 9 is the rebuild-it-yourself track, part 10 is exercises.
 
+> **Prefer learning by doing?** Open [`learn-site/index.html`](learn-site/index.html)
+> first — it's a retro-80s interactive course covering parts 1–5 with hands-on
+> demos and quizzes. Come back here for the code tour and the rebuild track.
+
 ---
 
 ## 1. The problem, and why it's genuinely hard
@@ -100,27 +104,35 @@ mat" is predictable, and a 9-year-old wrote it). Raw perplexity confuses
 The Binoculars trick (Hans et al., 2024) uses **two related models** that
 share a tokenizer:
 
-- the **performer**: an instruct-tuned model (like the ones that write essays)
-- the **observer**: its base (non-instruct) sibling
+- the **observer**: a base (non-instruct) model
+- the **performer**: its instruct-tuned sibling (the kind that writes essays)
 
 Compute two numbers over the same text:
 
-1. `log_ppl` — performer's perplexity: *how surprising is this text to an
-   AI-essay-writer?*
-2. `cross_ppl` — the performer's expected surprise **under the observer's
-   predictions**: *how surprising "should" this text be, given what a generic
-   model expects here?* (For each position: take the observer's full
-   probability distribution, and average the performer's −log P over it.)
+1. `ppl` — **one model's perplexity** on the text: how surprised it is. (The
+   published method uses the *observer* here.)
+2. `cross_ppl` — the **cross-perplexity**: per token, how much the observer and
+   performer *disagree* about the next token. (Take the observer's full
+   next-token distribution and score it against the performer's — a
+   cross-entropy between the two models' predictions.)
 
 The score is the ratio:
 
 ```
-binoculars_score = log_ppl / cross_ppl
+binoculars_score = ppl / cross_ppl
 ```
 
-The denominator **normalizes for inherent predictability**. Simple human text:
-both numbers are low → ratio ≈ 1. AI text: the numerator is *abnormally* low
-relative to what the observer expects → ratio noticeably < 1.
+The denominator **normalizes for inherent predictability** by dividing out how
+much the two models agree the text "should" be predictable. Simple human text:
+both numbers are low → ratio stays high. AI text: the perplexity is abnormally
+low *relative to* the disagreement → the ratio drops. **Lower ⇒ more AI-like**,
+and the human/AI cutoff is *fit on data* (≈0.9 in the paper), not a hard 1.0.
+
+> Naming note: the published numerator is the *observer's* perplexity. This
+> repo's implementation puts the *performer's* perplexity on top instead — a
+> working variant (it still separates human vs AI; see the smoke-test numbers
+> below and part 6). The concept — a ratio of two models' perplexities, lower ⇒
+> AI — is what matters.
 
 From our smoke test (real values): human narrative → **1.049**, ChatGPT-style
 essay → **0.829**. That gap is the signal. See

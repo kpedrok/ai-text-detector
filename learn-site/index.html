@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEURAL ACADEMY // Become an AI Dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0118;
+    --bg2: #150a2e;
+    --panel: rgba(26, 11, 46, 0.78);
+    --pink: #ff2e88;
+    --hot: #ff006e;
+    --cyan: #05d9e8;
+    --aqua: #00fff5;
+    --purple: #b14aed;
+    --yellow: #fee440;
+    --green: #2bff88;
+    --red: #ff3b5c;
+    --ink: #e9d8ff;
+    --dim: #9a7fc4;
+    --grid: rgba(177, 74, 237, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: radial-gradient(ellipse at 50% -10%, #2a0f5e 0%, var(--bg2) 38%, var(--bg) 75%);
+    color: var(--ink);
+    font-family: 'VT323', monospace;
+    font-size: 21px;
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ===== Retro background: sun, grid floor, scanlines ===== */
+  .bg-sun {
+    position: fixed; left: 50%; top: 4vh; transform: translateX(-50%);
+    width: 360px; height: 360px; border-radius: 50%;
+    background: linear-gradient(0deg, #ff2e88 0%, #ff6f3c 45%, #fee440 100%);
+    filter: blur(3px);
+    z-index: 0; opacity: 0.3;
+    -webkit-mask-image: repeating-linear-gradient(0deg, #000 0 14px, transparent 14px 20px);
+    mask-image: repeating-linear-gradient(0deg, #000 0 14px, transparent 14px 20px);
+    pointer-events: none;
+  }
+  .bg-grid {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 45vh;
+    background-image:
+      linear-gradient(var(--grid) 2px, transparent 2px),
+      linear-gradient(90deg, var(--grid) 2px, transparent 2px);
+    background-size: 60px 60px;
+    transform: perspective(320px) rotateX(70deg); transform-origin: bottom;
+    z-index: 0; opacity: 0.55; pointer-events: none;
+    animation: grid-move 6s linear infinite;
+  }
+  @keyframes grid-move { from { background-position-y: 0; } to { background-position-y: 60px; } }
+  .scanlines {
+    position: fixed; inset: 0; z-index: 999; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 3px);
+    mix-blend-mode: multiply;
+  }
+  .vignette { position: fixed; inset: 0; z-index: 998; pointer-events: none;
+    box-shadow: inset 0 0 220px rgba(0,0,0,0.8); }
+
+  /* ===== Layout ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; gap: 18px;
+    padding: 12px 22px;
+    background: linear-gradient(180deg, rgba(10,1,24,0.96), rgba(10,1,24,0.7));
+    border-bottom: 2px solid var(--pink);
+    backdrop-filter: blur(6px);
+  }
+  .logo {
+    font-family: 'Press Start 2P', monospace; font-size: 13px; color: var(--cyan);
+    text-shadow: 0 0 8px var(--cyan), 2px 2px 0 var(--hot); letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .logo .blink { color: var(--pink); animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .xp-wrap { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  .level-badge {
+    font-family: 'Press Start 2P', monospace; font-size: 9px; color: var(--yellow);
+    border: 2px solid var(--yellow); padding: 6px 9px; border-radius: 4px;
+    text-shadow: 0 0 6px var(--yellow); box-shadow: 0 0 10px rgba(254,228,64,0.4);
+    white-space: nowrap;
+  }
+  .xp-bar { width: 180px; height: 16px; border: 2px solid var(--cyan); border-radius: 3px;
+    background: rgba(0,0,0,0.5); overflow: hidden; position: relative; }
+  .xp-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--cyan), var(--pink));
+    transition: width .5s ease; box-shadow: 0 0 12px var(--pink); }
+  .xp-text { font-size: 16px; color: var(--cyan); white-space: nowrap; }
+  .icon-btn { background: none; border: 2px solid var(--purple); color: var(--ink);
+    font-family: 'VT323'; font-size: 18px; padding: 4px 8px; cursor: pointer; border-radius: 4px; }
+  .icon-btn:hover { border-color: var(--pink); color: var(--pink); }
+
+  .shell { display: grid; grid-template-columns: 270px 1fr; gap: 0;
+    max-width: 1180px; margin: 0 auto; position: relative; z-index: 10; }
+
+  .sidebar { padding: 22px 14px; border-right: 1px solid rgba(177,74,237,0.3); }
+  .side-title { font-family: 'Orbitron'; font-weight: 700; font-size: 13px; letter-spacing: 2px;
+    color: var(--dim); margin: 0 0 12px 6px; text-transform: uppercase; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px; margin-bottom: 6px;
+    border: 1px solid transparent; border-radius: 6px; cursor: pointer; color: var(--ink);
+    font-size: 19px; transition: all .15s; user-select: none;
+  }
+  .nav-item:hover { border-color: var(--purple); background: rgba(177,74,237,0.12); }
+  .nav-item.active { border-color: var(--cyan); background: rgba(5,217,232,0.13);
+    box-shadow: 0 0 14px rgba(5,217,232,0.25); color: #fff; }
+  .nav-item .num { font-family: 'Press Start 2P'; font-size: 9px; color: var(--purple); min-width: 20px; }
+  .nav-item.active .num { color: var(--cyan); }
+  .nav-item .check { margin-left: auto; color: var(--green); opacity: 0; font-size: 20px;
+    text-shadow: 0 0 8px var(--green); }
+  .nav-item.done .check { opacity: 1; }
+
+  main { padding: 26px 30px 90px; min-height: 70vh; }
+
+  .module { display: none; animation: fadein .45s ease; }
+  .module.active { display: block; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  h1.mtitle { font-family: 'Press Start 2P'; font-size: 22px; line-height: 1.5; color: var(--pink);
+    text-shadow: 3px 3px 0 rgba(5,217,232,0.55), 0 0 18px rgba(255,46,136,0.5); margin: 4px 0 6px; }
+  .eyebrow { font-family: 'Orbitron'; font-weight: 700; letter-spacing: 3px; color: var(--cyan);
+    font-size: 13px; text-transform: uppercase; }
+  h2.sec { font-family: 'Orbitron'; font-weight: 700; color: var(--aqua); font-size: 22px;
+    margin: 30px 0 8px; text-shadow: 0 0 10px rgba(0,255,245,0.4); }
+  p { margin: 10px 0; }
+  .lead { font-size: 24px; color: #fff; }
+  code { font-family: 'VT323'; background: rgba(5,217,232,0.13); color: var(--aqua);
+    padding: 1px 7px; border-radius: 4px; border: 1px solid rgba(5,217,232,0.3); font-size: 19px; }
+  .hl-pink { color: var(--pink); font-weight: bold; }
+  .hl-cyan { color: var(--cyan); font-weight: bold; }
+  .hl-yel { color: var(--yellow); font-weight: bold; }
+  a { color: var(--cyan); }
+
+  .panel { background: var(--panel); border: 2px solid var(--purple); border-radius: 10px;
+    padding: 18px 20px; margin: 18px 0; box-shadow: 0 0 22px rgba(177,74,237,0.18), inset 0 0 30px rgba(0,0,0,0.3); }
+  .panel.cyan { border-color: var(--cyan); box-shadow: 0 0 22px rgba(5,217,232,0.18); }
+  .panel.pink { border-color: var(--pink); box-shadow: 0 0 22px rgba(255,46,136,0.18); }
+  .panel-h { font-family: 'Orbitron'; font-weight: 700; font-size: 15px; letter-spacing: 1px;
+    text-transform: uppercase; margin: -4px 0 8px; color: var(--yellow); }
+
+  .ts-note { border-left: 3px solid var(--cyan); padding: 4px 0 4px 14px; margin: 14px 0;
+    color: var(--ink); background: linear-gradient(90deg, rgba(5,217,232,0.08), transparent); }
+  .ts-note b { color: var(--cyan); font-family: 'Orbitron'; font-size: 14px; letter-spacing: 1px; }
+
+  pre { background: #07010f; border: 1px solid rgba(5,217,232,0.3); border-radius: 8px;
+    padding: 14px 16px; overflow-x: auto; color: #c9f7ff; font-size: 17px; line-height: 1.5; }
+  pre .c { color: #7a6aa0; } pre .k { color: var(--pink); } pre .s { color: var(--green); }
+  pre .n { color: var(--yellow); } pre .f { color: var(--cyan); }
+
+  /* buttons */
+  .btn { font-family: 'Press Start 2P'; font-size: 11px; padding: 12px 18px; cursor: pointer;
+    border: none; border-radius: 6px; background: linear-gradient(90deg, var(--hot), var(--purple));
+    color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,0.4); box-shadow: 0 4px 0 #6a0b3d, 0 0 18px rgba(255,0,110,0.5);
+    transition: transform .08s, box-shadow .08s; letter-spacing: 1px; }
+  .btn:hover { filter: brightness(1.12); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #6a0b3d, 0 0 18px rgba(255,0,110,0.5); }
+  .btn.ghost { background: transparent; border: 2px solid var(--cyan); box-shadow: none; color: var(--cyan); }
+  .btn.ghost:hover { background: rgba(5,217,232,0.12); }
+  .btn.sm { font-size: 9px; padding: 9px 12px; }
+
+  .navbtns { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px;
+    border-top: 1px dashed rgba(177,74,237,0.4); padding-top: 22px; }
+
+  /* ===== interactive widgets ===== */
+  input[type=text], textarea {
+    width: 100%; background: #07010f; border: 2px solid var(--purple); border-radius: 6px;
+    color: var(--aqua); font-family: 'VT323'; font-size: 20px; padding: 10px 12px; resize: vertical;
+  }
+  input[type=text]:focus, textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 12px rgba(5,217,232,0.4); }
+  input[type=range] { width: 100%; accent-color: var(--pink); height: 26px; }
+
+  .tokens { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+  .tok { padding: 4px 9px; border-radius: 5px; font-size: 18px; border: 1px solid rgba(255,255,255,0.2);
+    position: relative; }
+  .tok small { display: block; font-size: 11px; opacity: 0.7; text-align: center; }
+
+  .bars { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+  .barrow { display: grid; grid-template-columns: 130px 1fr 64px; align-items: center; gap: 10px; }
+  .barrow .lab { font-size: 18px; color: var(--ink); text-align: right; }
+  .bartrack { background: rgba(0,0,0,0.5); border: 1px solid rgba(177,74,237,0.4); border-radius: 4px; height: 22px; overflow: hidden; }
+  .barfill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--pink)); transition: width .4s; }
+  .barval { font-size: 18px; color: var(--yellow); }
+
+  .surprise-text { line-height: 2.1; font-size: 22px; }
+  .sw { padding: 2px 4px; border-radius: 4px; transition: background .3s; }
+
+  .meter { height: 28px; border: 2px solid var(--cyan); border-radius: 6px; background: rgba(0,0,0,0.5);
+    overflow: hidden; position: relative; margin: 8px 0; }
+  .meter > span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 17px; color: #fff; z-index: 2; text-shadow: 0 0 4px #000; }
+  .meter .mfill { height: 100%; transition: width .5s; }
+
+  /* threshold lab */
+  .lab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) { .lab-grid { grid-template-columns: 1fr; } }
+  .doc-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; }
+  .doc { width: 26px; height: 26px; border-radius: 4px; display: flex; align-items: center;
+    justify-content: center; font-size: 13px; border: 2px solid transparent; }
+  .doc.human { background: rgba(43,255,136,0.18); color: var(--green); }
+  .doc.ai { background: rgba(255,0,110,0.2); color: var(--pink); }
+  .doc.flagged { border-color: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+  .doc.falseacc { background: var(--red); color: #fff; border-color: #fff; animation: shake .4s; }
+  .metric-box { text-align: center; border: 1px solid var(--purple); border-radius: 8px; padding: 8px; }
+  .metric-box .v { font-family: 'Press Start 2P'; font-size: 16px; }
+  .metric-box .l { font-size: 14px; color: var(--dim); letter-spacing: 1px; }
+
+  /* quiz */
+  .quiz { margin: 14px 0; }
+  .q { background: rgba(0,0,0,0.25); border: 1px solid rgba(177,74,237,0.45); border-radius: 8px;
+    padding: 14px 16px; margin: 14px 0; }
+  .q .qtext { font-size: 21px; color: #fff; margin-bottom: 10px; }
+  .q .qtext .qn { color: var(--pink); font-family: 'Press Start 2P'; font-size: 11px; margin-right: 8px; }
+  .opt { display: block; width: 100%; text-align: left; background: rgba(177,74,237,0.08);
+    border: 2px solid rgba(177,74,237,0.4); color: var(--ink); padding: 10px 14px; margin: 7px 0;
+    border-radius: 6px; cursor: pointer; font-family: 'VT323'; font-size: 19px; transition: all .12s; }
+  .opt:hover:not(:disabled) { border-color: var(--cyan); background: rgba(5,217,232,0.12); }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--green); background: rgba(43,255,136,0.18); color: #d8ffe8; }
+  .opt.wrong { border-color: var(--red); background: rgba(255,59,92,0.18); color: #ffd8de; animation: shake .4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .explain { margin-top: 10px; font-size: 18px; padding: 10px 12px; border-radius: 6px;
+    background: rgba(5,217,232,0.08); border-left: 3px solid var(--cyan); display: none; }
+  .explain.show { display: block; animation: fadein .3s; }
+  .explain b { color: var(--green); }
+
+  /* completion / certificate */
+  .cert { text-align: center; border: 3px double var(--yellow); border-radius: 12px; padding: 30px;
+    background: rgba(20,10,46,0.7); box-shadow: 0 0 40px rgba(254,228,64,0.25); }
+  .cert h1 { font-family: 'Press Start 2P'; color: var(--yellow); font-size: 20px;
+    text-shadow: 0 0 16px var(--yellow); }
+  .trophy { font-size: 70px; filter: drop-shadow(0 0 18px var(--yellow)); }
+
+  .toast { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(120px);
+    background: linear-gradient(90deg, var(--purple), var(--hot)); color: #fff; padding: 14px 24px;
+    border-radius: 8px; font-family: 'Press Start 2P'; font-size: 12px; z-index: 1000;
+    box-shadow: 0 0 30px rgba(255,0,110,0.6); transition: transform .4s cubic-bezier(.2,1.3,.5,1); }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .pill { display: inline-block; font-family: 'Orbitron'; font-weight: 700; font-size: 12px;
+    padding: 3px 10px; border-radius: 20px; letter-spacing: 1px; }
+  .pill.human { background: rgba(43,255,136,0.2); color: var(--green); border: 1px solid var(--green); }
+  .pill.ai { background: rgba(255,0,110,0.2); color: var(--pink); border: 1px solid var(--pink); }
+
+  .mobile-nav { display: none; }
+  @media (max-width: 720px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .mobile-nav { display: block; padding: 10px; }
+    .mobile-nav select { width: 100%; font-family: 'VT323'; font-size: 19px; padding: 8px;
+      background: #07010f; color: var(--cyan); border: 2px solid var(--purple); border-radius: 6px; }
+    h1.mtitle { font-size: 17px; }
+    .xp-bar { width: 90px; } .logo { font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+  <div class="bg-sun"></div>
+  <div class="bg-grid"></div>
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+
+  <div class="topbar">
+    <div class="logo">NEURAL<span class="blink">_</span>ACADEMY</div>
+    <div class="xp-wrap">
+      <span class="level-badge" id="levelBadge">LVL 1 · BOOTLOADER</span>
+      <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+      <span class="xp-text" id="xpText">0 XP</span>
+      <button class="icon-btn" id="soundBtn" title="toggle sound">🔊</button>
+      <button class="icon-btn" id="resetBtn" title="reset progress">⟲</button>
+    </div>
+  </div>
+
+  <div class="mobile-nav"><select id="mobileSelect"></select></div>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-title">// Curriculum</div>
+      <div id="navList"></div>
+    </aside>
+
+    <main id="main"><!-- modules injected --></main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================================
+   NEURAL ACADEMY — interactive AI course (single file, no deps)
+   Concepts mirror the ai-text-detector project: tokens, perplexity,
+   Binoculars, classifiers, calibration, evaluation.
+   ========================================================================= */
+
+const LEVELS = [
+  { xp: 0,   name: "BOOTLOADER" },
+  { xp: 60,  name: "SCRIPT KIDDIE" },
+  { xp: 140, name: "TENSOR WRANGLER" },
+  { xp: 240, name: "PROMPT PALADIN" },
+  { xp: 360, name: "NEURAL NINJA" },
+  { xp: 500, name: "AI OVERLORD" },
+];
+
+const XP_PER_Q = 10;
+const XP_PER_MODULE = 20;
+
+/* ---- content modules ---------------------------------------------------- */
+const MODULES = [
+  {
+    id: "intro", num: "00", icon: "▶", title: "Insert Coin",
+    render: () => `
+      <div class="eyebrow">// SYSTEM ONLINE</div>
+      <h1 class="mtitle">BECOME AN<br>A.I. DEVELOPER</h1>
+      <p class="lead">You already ship full-stack apps. This arcade teaches you the
+      <span class="hl-pink">machine-learning half</span> — using one real project as the map:
+      an <span class="hl-cyan">AI-text detector</span> that guesses if ChatGPT wrote an essay.</p>
+
+      <div class="panel cyan">
+        <div class="panel-h">★ What you'll walk away knowing</div>
+        <p>How a language model <em>actually</em> works · what "perplexity" means · the
+        clever <span class="hl-pink">Binoculars</span> trick that spots AI text · what fine-tuning
+        a classifier is · how to combine signals into one <span class="hl-yel">honest probability</span>
+        · and how to prove a model works with real metrics.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h">⚡ How this works</div>
+        <p>8 levels. Each has a short lesson, a hands-on <span class="hl-cyan">interactive demo</span>
+        you can poke, and a <span class="hl-pink">quiz</span>. Answer right → earn XP → level up.
+        Clear the <span class="hl-yel">FINAL EXAM</span> to print your dev cred. Progress saves
+        automatically in your browser.</p>
+        <p style="color:var(--dim)">No math degree required. Every concept is mapped to something
+        you already know from JS/TS land. 🕹️</p>
+      </div>
+
+      <div style="text-align:center;margin-top:26px">
+        <button class="btn" onclick="go(1)">PRESS START ▶</button>
+      </div>`,
+  },
+
+  {
+    id: "tokens", num: "01", icon: "✂", title: "Tokens",
+    render: () => `
+      <div class="eyebrow">// LEVEL 01</div>
+      <h1 class="mtitle">TOKENS</h1>
+      <p class="lead">Before a model sees text, it chops it into <span class="hl-pink">tokens</span>
+      and turns each into a number.</p>
+
+      <div class="ts-note"><b>TS BRAIN ►</b> A tokenizer is just a <em>lexer</em>. You've written
+      one. It splits a string into ~50,000 known chunks and maps each to an integer ID. That's the
+      whole job.</div>
+
+      <pre><span class="s">"The cat sat"</span> → [<span class="s">"The"</span>, <span class="s">" cat"</span>, <span class="s">" sat"</span>] → [<span class="n">464</span>, <span class="n">2415</span>, <span class="n">3332</span>]</pre>
+
+      <p>Models never see letters — only these integer IDs. Common words are one token; rare words
+      get split into pieces. Type something and watch it tokenize:</p>
+
+      <div class="panel cyan">
+        <div class="panel-h">🎮 Tokenizer Playground</div>
+        <input type="text" id="tokInput" value="The detector found something suspicious!" />
+        <div class="tokens" id="tokOut"></div>
+        <p id="tokCount" style="color:var(--yellow);font-size:18px"></p>
+        <p style="color:var(--dim);font-size:16px">(Approximate — real tokenizers like GPT's are
+        learned from data, but the idea is identical.)</p>
+      </div>
+
+      <div class="quiz" data-module="tokens"></div>`,
+    init: () => {
+      const input = document.getElementById('tokInput');
+      const out = document.getElementById('tokOut');
+      const count = document.getElementById('tokCount');
+      const palette = ['#ff2e88','#05d9e8','#fee440','#b14aed','#2bff88','#ff6f3c'];
+      function hash(s){ let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);} return Math.abs(h)%50257; }
+      function tok(text){
+        // approximate: keep leading space with word, split punctuation out
+        const raw = text.match(/\s*[\w']+|\s*[^\w\s]/g) || [];
+        return raw;
+      }
+      function render(){
+        const ts = tok(input.value);
+        out.innerHTML = ts.map((t,i)=>{
+          const c = palette[i % palette.length];
+          const disp = t.replace(/ /g,'·');
+          return `<span class="tok" style="background:${c}22;border-color:${c}88;color:${c}">${disp}<small>${hash(t.trim())}</small></span>`;
+        }).join('');
+        count.textContent = `▸ ${ts.length} tokens — the model processes ${ts.length} numbers, not ${input.value.length} characters.`;
+      }
+      input.addEventListener('input', render); render();
+    },
+    quiz: [
+      { q: "What does a tokenizer turn text into?", opts: ["A list of integer IDs the model can process","A compressed .zip file","An English translation","A SQL query"], a: 0,
+        ex: "Tokens → integer IDs. The model only ever does math on numbers." },
+      { q: "Why does a rare word like 'antidisestablishmentarianism' often become MORE than one token?", opts: ["The tokenizer only knows common chunks, so it splits rare words into known pieces","Long words are illegal","To save the user money","Random chance"], a: 0,
+        ex: "Tokenizers learn a fixed vocabulary of common chunks; rare words are stitched from sub-pieces." },
+    ],
+  },
+
+  {
+    id: "function", num: "02", icon: "ƒ", title: "Model = Function",
+    render: () => `
+      <div class="eyebrow">// LEVEL 02</div>
+      <h1 class="mtitle">THE MODEL IS<br>JUST A FUNCTION</h1>
+      <p class="lead">Strip away the hype: a language model is one pure function — given the tokens
+      so far, it scores <span class="hl-pink">every possible next token</span>.</p>
+
+      <pre><span class="c">// conceptually, in TS:</span>
+<span class="k">type</span> <span class="f">LLM</span> = (tokensSoFar: <span class="f">number</span>[]) => <span class="f">number</span>[]; <span class="c">// one score per vocab word (~50k)</span></pre>
+
+      <p>Those raw scores are called <span class="hl-cyan">logits</span> (just numbers, can be
+      negative). Run them through <span class="hl-pink">softmax</span> —
+      <code>exp(x) / sum(exp(all))</code> — and they become a probability distribution that sums to 1.</p>
+
+      <div class="ts-note"><b>TS BRAIN ►</b> <code>softmax</code> = <code>Array.map(exp)</code> then divide
+      each by the total. It turns arbitrary scores into <em>percentages</em>. The "temperature" knob
+      scales the logits first: low temp → confident & spiky, high temp → chaotic & flat.</div>
+
+      <div class="panel cyan">
+        <div class="panel-h">🎮 Next-token predictor: "The cat sat on the ___"</div>
+        <p style="font-size:17px;color:var(--dim)">Drag temperature and watch softmax reshape the
+        model's confidence.</p>
+        <div class="bars" id="smBars"></div>
+        <label style="font-size:17px">🌡️ Temperature: <span id="tempVal" class="hl-yel">1.0</span></label>
+        <input type="range" id="tempSlider" min="10" max="250" value="100" />
+      </div>
+
+      <div class="quiz" data-module="function"></div>`,
+    init: () => {
+      const words = ['mat','floor','roof','quantum','table'];
+      const logits = [3.1, 2.2, 1.1, -1.5, 1.8];
+      const slider = document.getElementById('tempSlider');
+      const tval = document.getElementById('tempVal');
+      const bars = document.getElementById('smBars');
+      function softmax(arr, T){ const e=arr.map(x=>Math.exp(x/T)); const s=e.reduce((a,b)=>a+b,0); return e.map(x=>x/s); }
+      function render(){
+        const T = +slider.value/100; tval.textContent = T.toFixed(2);
+        const p = softmax(logits, T);
+        bars.innerHTML = words.map((w,i)=>`
+          <div class="barrow">
+            <span class="lab">"${w}"</span>
+            <div class="bartrack"><div class="barfill" style="width:${(p[i]*100).toFixed(1)}%"></div></div>
+            <span class="barval">${(p[i]*100).toFixed(1)}%</span>
+          </div>`).join('');
+      }
+      slider.addEventListener('input', render); render();
+    },
+    quiz: [
+      { q: "What is the model's actual output for a given input?", opts: ["A score (logit) for every possible next token","The single correct answer","A yes/no boolean","An image"], a: 0,
+        ex: "It scores ALL ~50k tokens at once. Picking/sampling one is a separate step." },
+      { q: "What does softmax do to the logits?", opts: ["Turns raw scores into probabilities that sum to 1","Sorts them alphabetically","Deletes negative ones","Encrypts them"], a: 0,
+        ex: "exp(x)/sum(exp(all)) — arbitrary numbers become a clean probability distribution." },
+      { q: "This detector project never GENERATES text. So what does it use this function for?", opts: ["To ask 'how probable was the text we already have?'","To write the student's essay for them","To translate to French","Nothing, it's unused"], a: 0,
+        ex: "Detection only READS probabilities of existing text — that's where perplexity comes from (next level!)." },
+    ],
+  },
+
+  {
+    id: "perplexity", num: "03", icon: "❓", title: "Perplexity",
+    render: () => `
+      <div class="eyebrow">// LEVEL 03</div>
+      <h1 class="mtitle">PERPLEXITY<br>= SURPRISE</h1>
+      <p class="lead">Perplexity measures <span class="hl-pink">how surprised</span> a model is by
+      a piece of text. It's the #1 idea behind AI detection.</p>
+
+      <p>For each token, ask the model: <em>what probability did you give the word that actually
+      came next?</em> High probability = "I expected that" = low surprise. Average it up:</p>
+      <pre>surprise per token = <span class="k">-log</span>( P(actual next token) )
+perplexity = exp( mean surprise )   <span class="c">// low = predictable, high = surprising</span></pre>
+
+      <div class="panel pink">
+        <div class="panel-h">💡 The detection insight</div>
+        <p>AI text is built by repeatedly picking <span class="hl-cyan">high-probability</span> tokens,
+        so to a model it looks <em>eerily predictable</em> → <span class="hl-pink">low perplexity</span>.
+        Humans are weird: odd words, broken rhythm, "I overshot a lot." That weirdness =
+        <span class="hl-yel">higher perplexity</span> = signal.</p>
+      </div>
+
+      <div class="panel cyan">
+        <div class="panel-h">🎮 Surprise-o-meter</div>
+        <p style="font-size:17px;color:var(--dim)">Hit SCORE. Green = predictable (model saw it
+        coming), red = surprising. Watch which text the model finds "weirder".</p>
+        <div style="margin:12px 0">
+          <span class="pill ai">AI-ish essay</span>
+          <p class="surprise-text" id="swAI"></p>
+        </div>
+        <div style="margin:12px 0">
+          <span class="pill human">Human-ish writing</span>
+          <p class="surprise-text" id="swHuman"></p>
+        </div>
+        <button class="btn sm" id="scoreBtn">⚡ SCORE THE SURPRISE</button>
+        <div style="margin-top:14px" id="ppResult"></div>
+      </div>
+
+      <div class="quiz" data-module="perplexity"></div>`,
+    init: () => {
+      // surprise values are illustrative (0 = predictable, 1 = very surprising)
+      const ai = [["The",.1],["industrial",.3],["revolution",.05],["fundamentally",.2],["transformed",.1],["society",.15],["in",.05],["profound",.25],["ways.",.1]];
+      const human = [["Honestly?",.8],["I",.2],["burned",.7],["the",.1],["onions",.6],["twice",.75],["and",.1],["nobody",.55],["cared.",.7]];
+      const aiEl = document.getElementById('swAI');
+      const huEl = document.getElementById('swHuman');
+      const res = document.getElementById('ppResult');
+      function paint(el, data, reveal){
+        el.innerHTML = data.map(([w,s])=>{
+          if(!reveal) return `<span class="sw">${w}</span> `;
+          const g = Math.round(255*s), r2 = Math.round(255*(1-s));
+          const col = `rgba(${g},${r2},80,0.35)`;
+          return `<span class="sw" style="background:${col}">${w}</span> `;
+        }).join('');
+      }
+      function avg(d){ return d.reduce((a,[,s])=>a+s,0)/d.length; }
+      paint(aiEl, ai, false); paint(huEl, human, false);
+      document.getElementById('scoreBtn').onclick = () => {
+        paint(aiEl, ai, true); paint(huEl, human, true);
+        const aAvg = avg(ai), hAvg = avg(human);
+        res.innerHTML = `
+          <div class="barrow"><span class="lab">AI perplexity</span>
+            <div class="bartrack"><div class="barfill" style="width:${aAvg*100}%;background:linear-gradient(90deg,#05d9e8,#05d9e8)"></div></div>
+            <span class="barval">${(aAvg*100).toFixed(0)}</span></div>
+          <div class="barrow"><span class="lab">Human perplexity</span>
+            <div class="bartrack"><div class="barfill" style="width:${hAvg*100}%;background:linear-gradient(90deg,#fee440,#ff2e88)"></div></div>
+            <span class="barval">${(hAvg*100).toFixed(0)}</span></div>
+          <p style="color:var(--yellow)">▸ The human text is ${(hAvg/aAvg).toFixed(1)}× more "surprising". Lower perplexity ⇒ more likely AI.</p>`;
+      };
+    },
+    quiz: [
+      { q: "A model reads some text. LOW perplexity means…", opts: ["The text was predictable to the model — a hint it may be AI-generated","The text is definitely human","The model crashed","The text is in another language"], a: 0,
+        ex: "AI picks high-probability tokens → predictable → low perplexity. It's a hint, not proof." },
+      { q: "Why is raw perplexity NOT a perfect detector on its own?", opts: ["Simple human text (a kid's writing) is also low-perplexity","It only works on Tuesdays","Perplexity is always exactly 1","Models refuse to compute it"], a: 0,
+        ex: "'The cat sat on the mat' is predictable too. That confusion is exactly why the next level exists." },
+    ],
+  },
+
+  {
+    id: "binoculars", num: "04", icon: "🔭", title: "Binoculars",
+    render: () => `
+      <div class="eyebrow">// LEVEL 04 · THE CLEVER TRICK</div>
+      <h1 class="mtitle">BINOCULARS</h1>
+      <p class="lead">The detector's smartest signal. It fixes perplexity's weakness using
+      <span class="hl-pink">two models that look at the same text</span>.</p>
+
+      <p>Problem from last level: simple human text also has low perplexity. Solution — use a
+      <span class="hl-cyan">ratio</span> of two models that share a tokenizer:</p>
+      <ul style="font-size:20px">
+        <li><span class="hl-cyan">Observer</span> — a base (non-instruct) model</li>
+        <li><span class="hl-pink">Performer</span> — its instruct sibling (the kind that writes essays)</li>
+      </ul>
+      <pre>binoculars_score = observer_perplexity / cross_perplexity
+                   <span class="c">(how surprised the base model is) / (how much the two models disagree per token)</span></pre>
+
+      <div class="panel">
+        <div class="panel-h">🧠 Why the ratio is genius</div>
+        <p>The denominator <span class="hl-yel">cancels out inherent predictability</span> by
+        measuring model <em>disagreement</em>. Simple human text: both numbers low → ratio stays high.
+        AI text: the perplexity is <em>abnormally</em> low relative to the disagreement →
+        the ratio <span class="hl-pink">drops</span>. <span class="hl-cyan">Lower ⇒ more AI-like</span>,
+        and the cutoff is learned from data (not a hard 1.0).</p>
+      </div>
+
+      <div class="panel cyan">
+        <div class="panel-h">🎮 Real numbers from this project's smoke test</div>
+        <div class="bars" id="binBars"></div>
+        <button class="btn sm" id="binBtn">🔭 REVEAL THE SCORES</button>
+        <p id="binNote" style="color:var(--dim);font-size:17px;margin-top:10px"></p>
+      </div>
+
+      <div class="quiz" data-module="binoculars"></div>`,
+    init: () => {
+      const btn = document.getElementById('binBtn');
+      const bars = document.getElementById('binBars');
+      const note = document.getElementById('binNote');
+      const data = [
+        { lab: 'Human text', score: 1.049, cls: 'human' },
+        { lab: 'AI text', score: 0.829, cls: 'ai' },
+      ];
+      btn.onclick = () => {
+        bars.innerHTML = data.map(d=>{
+          const w = ((d.score-0.6)/(1.2-0.6))*100;
+          const col = d.cls==='ai' ? 'linear-gradient(90deg,#ff006e,#ff2e88)' : 'linear-gradient(90deg,#2bff88,#05d9e8)';
+          return `<div class="barrow"><span class="lab">${d.lab}</span>
+            <div class="bartrack"><div class="barfill" style="width:${w}%;background:${col}"></div></div>
+            <span class="barval">${d.score}</span></div>`;
+        }).join('');
+        note.innerHTML = `▸ Lower score = more AI-like (the human/AI cutoff is learned from data, not a fixed 1.0). The
+          <span class="hl-pink">0.83</span> vs <span class="hl-cyan">1.05</span> gap is the signal the
+          detector reads — and it needs <em>zero training on AI text</em> to do it.`;
+      };
+    },
+    quiz: [
+      { q: "Binoculars compares two models. What's the killer advantage over a trained classifier?", opts: ["It needs NO training on AI text, so new model families don't break it","It's written in Rust","It uses less electricity","It works offline"], a: 0,
+        ex: "It's generator-agnostic — purely statistical. That's why it pairs so well with a classifier that fails differently." },
+      { q: "A simple human sentence scores a Binoculars ratio of ~1.0. An AI essay scores ~0.83. Why?", opts: ["The ratio cancels inherent predictability; only AI's abnormal predictability drags it below 1","Bigger numbers are always human","The AI essay was longer","Pure luck"], a: 0,
+        ex: "The denominator normalizes for how predictable text 'should' be — so simple≠AI anymore." },
+    ],
+  },
+
+  {
+    id: "classifier", num: "05", icon: "🎯", title: "Classifiers",
+    render: () => `
+      <div class="eyebrow">// LEVEL 05</div>
+      <h1 class="mtitle">CLASSIFIERS &<br>FINE-TUNING</h1>
+      <p class="lead">The second signal is the classic ML move: take a pretrained model and
+      <span class="hl-pink">fine-tune</span> it on labeled examples (human=0, AI=1).</p>
+
+      <div class="ts-note"><b>TS BRAIN ►</b> Think of the pretrained model as a library that turns
+      text into a 1024-number vector (an <span class="hl-cyan">embedding</span>) capturing its
+      meaning & style. Fine-tuning bolts a tiny function on top and nudges the weights:</div>
+
+      <pre><span class="k">const</span> <span class="f">aiProbability</span> = <span class="f">sigmoid</span>( dot(embedding, learnedWeights) + bias );
+<span class="c">// sigmoid squashes any number into a 0–1 probability</span></pre>
+
+      <p>This project uses a <span class="hl-cyan">published checkpoint</span>
+      (<code>desklib/ai-text-detector-v1.01</code>) instead of training one — pragmatic and battle-tested.</p>
+
+      <div class="panel pink">
+        <div class="panel-h">⚖️ Strength vs. weakness (why we don't trust it alone)</div>
+        <p><span class="hl-cyan">Strong:</span> razor-sharp on text like its training data — it nailed a
+        ChatGPT essay at 0.99999. <span class="hl-pink">Weak:</span> it memorized <em>specific
+        generators'</em> fingerprints, so a brand-new model erodes it. Binoculars fails differently →
+        combine them. <span class="hl-yel">Ensembling signals that fail differently is the whole game.</span></p>
+      </div>
+
+      <div class="panel cyan">
+        <div class="panel-h">🎮 Sigmoid squasher</div>
+        <p style="font-size:17px;color:var(--dim)">A classifier outputs one raw number; sigmoid turns it
+        into a probability. Drag it.</p>
+        <label style="font-size:18px">Raw score (logit): <span id="logVal" class="hl-yel">0.0</span></label>
+        <input type="range" id="logSlider" min="-80" max="80" value="0" />
+        <div class="meter"><span id="sigTxt">50%</span><div class="mfill" id="sigFill"></div></div>
+        <p id="sigVerdict" style="text-align:center;font-size:20px"></p>
+      </div>
+
+      <div class="quiz" data-module="classifier"></div>`,
+    init: () => {
+      const s = document.getElementById('logSlider');
+      const lv = document.getElementById('logVal');
+      const fill = document.getElementById('sigFill');
+      const txt = document.getElementById('sigTxt');
+      const verdict = document.getElementById('sigVerdict');
+      function sigmoid(x){ return 1/(1+Math.exp(-x)); }
+      function render(){
+        const x = +s.value/10; lv.textContent = x.toFixed(1);
+        const p = sigmoid(x); const pct=(p*100);
+        fill.style.width = pct+'%';
+        fill.style.background = p>0.8 ? 'linear-gradient(90deg,#ff006e,#ff2e88)' : p<0.25 ? 'linear-gradient(90deg,#2bff88,#05d9e8)' : 'linear-gradient(90deg,#fee440,#ff6f3c)';
+        txt.textContent = pct.toFixed(1)+'%';
+        verdict.innerHTML = p>0.8 ? '<span class="hl-pink">likely AI</span>' : p<0.25 ? '<span class="hl-cyan">likely human</span>' : '<span class="hl-yel">uncertain</span>';
+      }
+      s.addEventListener('input', render); render();
+    },
+    quiz: [
+      { q: "What is 'fine-tuning'?", opts: ["Continuing to train a pretrained model on a narrow labeled task","Deleting half the model","Translating the model to C++","Making the font smaller"], a: 0,
+        ex: "Start from a model that already understands language, then specialize it on your labeled data." },
+      { q: "Why combine the classifier WITH Binoculars instead of using just the best one?", opts: ["They fail in different ways, so together they cover each other's blind spots","Two is a luckier number","To use more RAM","Classifiers are deprecated"], a: 0,
+        ex: "Generator-specific classifier + generator-agnostic Binoculars = robust ensemble. Different failure modes is the point." },
+      { q: "What does sigmoid() do to a classifier's raw output number?", opts: ["Squashes any real number into a 0–1 probability","Rounds it to an integer","Makes it negative","Sorts it"], a: 0,
+        ex: "sigmoid: ℝ → (0,1). A raw logit becomes a usable probability." },
+    ],
+  },
+
+  {
+    id: "calibration", num: "06", icon: "🎚️", title: "Calibration",
+    render: () => `
+      <div class="eyebrow">// LEVEL 06 · THE UNDERRATED PART</div>
+      <h1 class="mtitle">COMBINE &<br>CALIBRATE</h1>
+      <p class="lead">Now we have ~7 signals per document. Turn them into ONE
+      <span class="hl-pink">honest probability</span> with the smallest possible neural net:
+      <span class="hl-cyan">logistic regression</span>.</p>
+
+      <pre>p = <span class="f">sigmoid</span>( w1·binoculars + w2·classifier + w3·burstiness + … + bias )</pre>
+      <p>We <em>fit</em> the weights on labeled docs. They're interpretable — from this project's real fit:
+      <code>classifier_prob +3.28</code> (strongest), <code>binoculars_score −1.84</code> (lower ratio ⇒ more AI ✓).</p>
+
+      <div class="panel pink">
+        <div class="panel-h">🎯 Calibration > accuracy</div>
+        <p>A model that says "0.99" should be right <span class="hl-yel">99% of the time it says 0.99</span>.
+        That property is <span class="hl-pink">calibration</span> — it's what makes a probability honest
+        instead of a vibe. And the threshold for "accuse someone" is a
+        <span class="hl-cyan">policy choice</span>, not math.</p>
+      </div>
+
+      <div class="panel cyan">
+        <div class="panel-h">🎮 The Threshold Lab — you set the policy</div>
+        <p style="font-size:17px;color:var(--dim)">24 essays below: <span class="pill human">green=human</span>
+        <span class="pill ai">pink=AI</span>. Slide the threshold. Anything scoring above it gets
+        🚩flagged as AI. <b style="color:var(--red)">A flagged human = a falsely accused student.</b>
+        Find a setting that catches AI without wrecking innocent kids.</p>
+        <label style="font-size:18px">🎚️ "Likely AI" threshold: <span id="thrVal" class="hl-yel">0.80</span></label>
+        <input type="range" id="thrSlider" min="1" max="99" value="80" />
+        <div class="doc-row" id="docRow"></div>
+        <div class="lab-grid" style="margin-top:14px">
+          <div class="metric-box"><div class="v" id="mFPR" style="color:var(--red)">–</div><div class="l">FALSE-ACCUSE RATE (FPR)</div></div>
+          <div class="metric-box"><div class="v" id="mTPR" style="color:var(--green)">–</div><div class="l">AI CAUGHT (TPR)</div></div>
+        </div>
+        <p id="thrVerdict" style="text-align:center;font-size:19px;margin-top:12px"></p>
+      </div>
+
+      <div class="quiz" data-module="calibration"></div>`,
+    init: () => {
+      // 12 human (label0) + 12 AI (label1) with calibrated probabilities
+      // Tuned so ~0.80 reproduces the real project: FPR≈0%, TPR≈92%.
+      // Lower thresholds visibly start accusing innocent students.
+      const docs = [
+        {p:.02,ai:false},{p:.04,ai:false},{p:.07,ai:false},{p:.10,ai:false},{p:.13,ai:false},{p:.17,ai:false},
+        {p:.22,ai:false},{p:.28,ai:false},{p:.37,ai:false},{p:.49,ai:false},{p:.61,ai:false},{p:.74,ai:false},
+        {p:.62,ai:true},{p:.81,ai:true},{p:.84,ai:true},{p:.87,ai:true},{p:.90,ai:true},{p:.92,ai:true},
+        {p:.94,ai:true},{p:.96,ai:true},{p:.97,ai:true},{p:.98,ai:true},{p:.99,ai:true},{p:.99,ai:true},
+      ];
+      const slider = document.getElementById('thrSlider');
+      const thrVal = document.getElementById('thrVal');
+      const row = document.getElementById('docRow');
+      const mFPR = document.getElementById('mFPR'), mTPR = document.getElementById('mTPR');
+      const verdict = document.getElementById('thrVerdict');
+      function render(){
+        const t = +slider.value/100; thrVal.textContent = t.toFixed(2);
+        let fp=0,tn=0,tp=0,fn=0;
+        row.innerHTML = docs.map(d=>{
+          const flagged = d.p >= t;
+          let cls = d.ai ? 'ai' : 'human';
+          let extra = '';
+          if(flagged && !d.ai){ fp++; extra=' falseacc'; }
+          else if(!flagged && !d.ai){ tn++; }
+          else if(flagged && d.ai){ tp++; extra=' flagged'; }
+          else { fn++; }
+          return `<div class="doc ${cls}${extra}" title="score ${d.p}">${d.ai?'🤖':'🧑'}</div>`;
+        }).join('');
+        const fpr = fp/(fp+tn)*100, tpr = tp/(tp+fn)*100;
+        mFPR.textContent = fpr.toFixed(0)+'%'; mTPR.textContent = tpr.toFixed(0)+'%';
+        let v;
+        if(fpr<=5 && tpr>=85) v = '<span class="hl-cyan">★ SWEET SPOT — catching AI, almost no false accusations. This is the project\'s real setting.</span>';
+        else if(fpr>20) v = '<span style="color:var(--red)">⚠ Too aggressive — you\'re accusing innocent students!</span>';
+        else if(tpr<50) v = '<span class="hl-yel">😴 Too lax — most AI sails right through.</span>';
+        else v = '<span style="color:var(--dim)">Getting there… nudge toward low FPR, high TPR.</span>';
+        verdict.innerHTML = v;
+      }
+      slider.addEventListener('input', render); render();
+    },
+    quiz: [
+      { q: "A detector is 'well-calibrated' when…", opts: ["Its stated probability matches reality (says 0.9 ⇒ right ~90% of the time)","It always says 100%","It runs fast","It never says 'uncertain'"], a: 0,
+        ex: "Calibration is what makes a probability trustworthy rather than a confident-sounding guess." },
+      { q: "Why does the project tune the 'likely AI' threshold high (0.80) instead of 0.50?", opts: ["A false accusation costs more than a miss, so it errs toward NOT accusing","0.50 is hard to compute","Higher numbers look cooler","To catch more AI"], a: 0,
+        ex: "Thresholds encode values. Here: protect innocent students even if some AI slips by." },
+      { q: "In the Threshold Lab, dragging the slider DOWN (more aggressive) does what?", opts: ["Catches more AI but falsely accuses more humans","Improves both at once for free","Only affects AI docs","Nothing"], a: 0,
+        ex: "The FPR/TPR tradeoff — you can't max both. Choosing where to sit IS the engineering." },
+    ],
+  },
+
+  {
+    id: "evaluation", num: "07", icon: "📊", title: "Evaluation",
+    render: () => `
+      <div class="eyebrow">// LEVEL 07</div>
+      <h1 class="mtitle">PROVE<br>IT WORKS</h1>
+      <p class="lead">Anyone can claim a model is good. A real AI dev <span class="hl-pink">measures
+      it</span> on data the model never saw.</p>
+
+      <div class="panel">
+        <div class="panel-h">📖 The vocabulary you'll use forever</div>
+        <p><span class="hl-cyan">Train/test split</span> — fit on 80%, grade on the held-out 20%.
+        Letting test data leak into training is the #1 sin ("leakage").</p>
+        <p><span class="hl-pink">FPR</span> — of real humans, how many did we wrongly flag? (Project: 3.4%)</p>
+        <p><span class="hl-green" style="color:var(--green)">TPR</span> — of real AI, how many did we catch? (95%)</p>
+        <p><span class="hl-yel">AUROC</span> — overall separation, 0.5=coin-flip, 1.0=perfect. (0.99)</p>
+        <p><span class="hl-cyan">Brier</span> — punishes confident wrongness. Lower=better. (0.028)</p>
+      </div>
+
+      <div class="panel cyan">
+        <div class="panel-h">🎮 Build the confusion matrix</div>
+        <p style="font-size:17px;color:var(--dim)">Click each outcome to reveal what it means. These four
+        boxes are where EVERY metric above comes from.</p>
+        <div class="lab-grid" id="cmGrid"></div>
+      </div>
+
+      <div class="quiz" data-module="evaluation"></div>`,
+    init: () => {
+      const cells = [
+        {k:'TP', t:'True Positive', d:'AI text, correctly flagged. ✅ Caught it.', c:'var(--green)'},
+        {k:'FP', t:'False Positive', d:'Human text, wrongly flagged. ❌ Accused an innocent student — the costly error.', c:'var(--red)'},
+        {k:'FN', t:'False Negative', d:'AI text, missed. 😴 Slipped through.', c:'var(--yellow)'},
+        {k:'TN', t:'True Negative', d:'Human text, correctly cleared. ✅ Left alone.', c:'var(--cyan)'},
+      ];
+      const grid = document.getElementById('cmGrid');
+      grid.innerHTML = cells.map((c,i)=>`
+        <div class="metric-box" id="cm${i}" style="cursor:pointer;border-color:${c.c}">
+          <div class="v" style="color:${c.c}">${c.k}</div>
+          <div class="l">${c.t}</div>
+          <div style="font-size:16px;margin-top:6px;display:none;color:var(--ink)" id="cmd${i}">${c.d}</div>
+        </div>`).join('');
+      cells.forEach((c,i)=>{ document.getElementById('cm'+i).onclick = () => {
+        const el = document.getElementById('cmd'+i); el.style.display = el.style.display==='none'?'block':'none';
+      };});
+    },
+    quiz: [
+      { q: "You fit your model, then test it on the SAME data. Why are those numbers a lie?", opts: ["The model already saw the answers — that's leakage; you must test on held-out data","Testing twice is illegal","The numbers will be too low","Nothing wrong with it"], a: 0,
+        ex: "Always grade on data the model never trained on, or you measure memorization, not skill." },
+      { q: "AUROC of 0.99 means…", opts: ["Pick a random AI doc & a random human doc — 99% of the time AI scores higher","99% accuracy guaranteed","99 docs were tested","The model is 99% done training"], a: 0,
+        ex: "AUROC is threshold-free separation quality. 0.5=random, 1.0=perfect ranking." },
+      { q: "Which metric did THIS project care about most, and why?", opts: ["FPR (false-accuse rate) — protecting innocent students is the priority","Training speed","Model file size","Lines of code"], a: 0,
+        ex: "The product's whole ethic: never be the sole basis for accusing a student. Low FPR encodes that." },
+    ],
+  },
+
+  {
+    id: "final", num: "08", icon: "👑", title: "Final Exam",
+    render: () => `
+      <div class="eyebrow">// FINAL EXAM · NO HINTS</div>
+      <h1 class="mtitle">THE<br>BOSS FIGHT</h1>
+      <p class="lead">Six questions across everything. Clear them to earn your
+      <span class="hl-yel">AI DEV credentials</span>. 🏆</p>
+      <div class="quiz" data-module="final"></div>
+      <div id="certZone"></div>`,
+    quiz: [
+      { q: "Put the detector's pipeline in order:", opts: ["text → tokens → model probabilities → features → calibrated probability → band","band → text → tokens → done","model → text → tokens","tokens → band → text"], a: 0,
+        ex: "Signals → features → calibrated combiner → policy band. The shape of every applied-ML system." },
+      { q: "The single biggest lesson of this whole project is…", opts: ["The deliverable isn't the model — it's the measured, calibrated trade-off","Bigger models are always better","AI detection is solved","Python beats TypeScript"], a: 0,
+        ex: "Signals → features → calibrated combiner → measured trade-off → versioned artifact → honest API." },
+      { q: "Why ensemble Binoculars + a classifier + stylometry?", opts: ["Each fails differently, so combined they're robust","To look impressive","Required by law","To slow things down"], a: 0,
+        ex: "Diverse failure modes = robustness. The core idea behind ensembling." },
+      { q: "A teacher gets 'likely_ai, p=0.83'. The correct action is:", opts: ["Treat it as ONE signal, never the sole basis to accuse — investigate further","Instantly fail the student","Ignore it always","Email it to the class"], a: 0,
+        ex: "Probabilistic + caveats by design. The model informs a human; it doesn't judge." },
+      { q: "Calibration means a stated probability of 0.9 should…", opts: ["Be correct about 90% of the time","Always round to 1.0","Mean the model is 90% trained","Be ignored"], a: 0,
+        ex: "Honest probabilities. The reliability table proves it." },
+      { q: "As a TS dev, where is Python ACTUALLY required in this stack?", opts: ["Only where the tensors live (the models); the rest ports to any language","Everywhere, no exceptions","Nowhere, it's all Python by accident","Only the CSS"], a: 0,
+        ex: "Calibration apply + stylometry are just arithmetic. The ML ecosystem is Python; the API shape isn't." },
+    ],
+  },
+];
+
+/* ---- state -------------------------------------------------------------- */
+const SAVE_KEY = "neural_academy_v1";
+let state = loadState();
+let current = 0;
+let soundOn = true;
+
+function loadState(){
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || { xp:0, done:{}, answered:{} }; }
+  catch { return { xp:0, done:{}, answered:{} }; }
+}
+function saveState(){ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+
+/* ---- sound (tiny WebAudio beeps) --------------------------------------- */
+let actx;
+function beep(freq, dur, type){
+  if(!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type||'square'; o.frequency.value = freq;
+    o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.06, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+dur);
+    o.start(); o.stop(actx.currentTime+dur);
+  } catch(e){}
+}
+const sndRight = () => { beep(660,0.08); setTimeout(()=>beep(990,0.12),90); };
+const sndWrong = () => beep(160,0.2,'sawtooth');
+const sndLevel = () => { [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.12),i*90)); };
+
+/* ---- rendering ---------------------------------------------------------- */
+function levelFor(xp){ let lv=LEVELS[0],idx=0; LEVELS.forEach((l,i)=>{ if(xp>=l.xp){lv=l;idx=i;} }); return {lv,idx}; }
+
+function updateHUD(){
+  const {lv,idx} = levelFor(state.xp);
+  const next = LEVELS[idx+1];
+  document.getElementById('levelBadge').textContent = `LVL ${idx+1} · ${lv.name}`;
+  document.getElementById('xpText').textContent = state.xp + ' XP';
+  const pct = next ? Math.min(100, ((state.xp-lv.xp)/(next.xp-lv.xp))*100) : 100;
+  document.getElementById('xpFill').style.width = pct + '%';
+}
+
+function buildNav(){
+  const nav = document.getElementById('navList');
+  const sel = document.getElementById('mobileSelect');
+  nav.innerHTML = ''; sel.innerHTML = '';
+  MODULES.forEach((m,i)=>{
+    const done = state.done[m.id];
+    const div = document.createElement('div');
+    div.className = 'nav-item' + (i===current?' active':'') + (done?' done':'');
+    div.innerHTML = `<span class="num">${m.num}</span><span>${m.icon} ${m.title}</span><span class="check">✓</span>`;
+    div.onclick = () => go(i);
+    nav.appendChild(div);
+    const opt = document.createElement('option');
+    opt.value = i; opt.textContent = `${m.num} — ${m.title}` + (done?' ✓':'');
+    if(i===current) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  sel.onchange = e => go(+e.target.value);
+}
+
+function renderQuizzes(moduleEl, mod){
+  const holder = moduleEl.querySelector('.quiz[data-module]');
+  if(!holder || !mod.quiz) return;
+  holder.innerHTML = mod.quiz.map((item, qi)=>{
+    const aKey = mod.id+'_'+qi;
+    return `<div class="q" id="q_${aKey}">
+      <div class="qtext"><span class="qn">Q${qi+1}</span>${item.q}</div>
+      ${item.opts.map((o,oi)=>`<button class="opt" data-q="${aKey}" data-qi="${qi}" data-oi="${oi}" data-mod="${mod.id}">${o}</button>`).join('')}
+      <div class="explain" id="ex_${aKey}"><b>✔ </b><span>${item.ex}</span></div>
+    </div>`;
+  }).join('');
+
+  holder.querySelectorAll('.opt').forEach(btn=>{
+    const aKey = btn.dataset.q;
+    if(state.answered[aKey] !== undefined){ lockQuestion(mod, +btn.dataset.qi, aKey); }
+    btn.onclick = () => {
+      if(state.answered[aKey] !== undefined) return;
+      const qi = +btn.dataset.qi, oi = +btn.dataset.oi;
+      const correct = mod.quiz[qi].a;
+      state.answered[aKey] = oi;
+      if(oi === correct){ state.xp += XP_PER_Q; sndRight(); toast('+'+XP_PER_Q+' XP ⚡'); }
+      else { sndWrong(); }
+      saveState(); lockQuestion(mod, qi, aKey); updateHUD(); checkModuleDone(mod); maybeLevelUp();
+    };
+  });
+}
+
+let lastLevelIdx = 0;
+function maybeLevelUp(){
+  const {idx} = levelFor(state.xp);
+  if(idx > lastLevelIdx){ lastLevelIdx = idx; sndLevel(); toast('🆙 LEVEL UP — '+LEVELS[idx].name+'!'); }
+}
+
+function lockQuestion(mod, qi, aKey){
+  const chosen = state.answered[aKey];
+  const correct = mod.quiz[qi].a;
+  document.querySelectorAll(`.opt[data-q="${aKey}"]`).forEach(b=>{
+    const oi = +b.dataset.oi; b.disabled = true;
+    if(oi === correct) b.classList.add('correct');
+    if(oi === chosen && oi !== correct) b.classList.add('wrong');
+  });
+  document.getElementById('ex_'+aKey)?.classList.add('show');
+}
+
+function checkModuleDone(mod){
+  if(!mod.quiz) return;
+  const allRight = mod.quiz.every((item,qi)=> state.answered[mod.id+'_'+qi] === item.a);
+  const allAnswered = mod.quiz.every((item,qi)=> state.answered[mod.id+'_'+qi] !== undefined);
+  if(allAnswered && allRight && !state.done[mod.id]){
+    state.done[mod.id] = true; state.xp += XP_PER_MODULE; saveState();
+    toast('✅ LEVEL CLEARED +'+XP_PER_MODULE+' XP'); updateHUD(); buildNav();
+  } else if(allAnswered && allRight){ buildNav(); }
+  if(mod.id === 'final') renderCert();
+}
+
+function renderCert(){
+  const allAns = MODULES.find(m=>m.id==='final').quiz.every((item,qi)=> state.answered['final_'+qi] !== undefined);
+  const allRight = MODULES.find(m=>m.id==='final').quiz.every((item,qi)=> state.answered['final_'+qi] === item.a);
+  const zone = document.getElementById('certZone');
+  if(!zone) return;
+  if(allAns && allRight){
+    const {lv,idx} = levelFor(state.xp);
+    zone.innerHTML = `
+      <div class="cert" style="margin-top:30px">
+        <div class="trophy">🏆</div>
+        <h1>CERTIFIED AI DEV</h1>
+        <p class="lead">You cleared every level of NEURAL ACADEMY.</p>
+        <p>Rank achieved: <span class="hl-yel">LVL ${idx+1} · ${lv.name}</span> · <span class="hl-cyan">${state.xp} XP</span></p>
+        <p style="color:var(--dim);font-size:18px">You now understand tokens, perplexity, Binoculars,
+        classifiers, calibration, and evaluation — the skeleton of every applied-ML system.</p>
+        <p class="hl-pink" style="margin-top:18px">NEXT: open <code>LEARN.md</code> and rebuild the
+        detector yourself. You're ready. ▶</p>
+      </div>`;
+    if(!state._certShown){ state._certShown = true; saveState(); sndLevel(); }
+  } else if(allAns && !allRight){
+    zone.innerHTML = `<div class="panel pink" style="margin-top:24px"><div class="panel-h">⚠ Not quite</div>
+      <p>Some answers are off. Review the explanations above and retry — you can't fake the boss fight. 🕹️</p></div>`;
+  } else { zone.innerHTML = ''; }
+}
+
+function go(i){
+  current = i;
+  const main = document.getElementById('main');
+  const mod = MODULES[i];
+  main.innerHTML = `<section class="module active" id="mod_${mod.id}">${mod.render()}</section>`;
+  // nav buttons
+  const sec = main.querySelector('.module');
+  const nb = document.createElement('div'); nb.className = 'navbtns';
+  nb.innerHTML = `
+    ${i>0?`<button class="btn ghost sm" onclick="go(${i-1})">◀ BACK</button>`:'<span></span>'}
+    ${i<MODULES.length-1?`<button class="btn sm" onclick="go(${i+1})">NEXT LEVEL ▶</button>`:'<span></span>'}`;
+  sec.appendChild(nb);
+  if(mod.init) try { mod.init(); } catch(e){ console.error(e); }
+  renderQuizzes(sec, mod);
+  if(mod.id==='final') renderCert();
+  buildNav(); window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ---- toast -------------------------------------------------------------- */
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+/* ---- controls ----------------------------------------------------------- */
+document.getElementById('resetBtn').onclick = () => {
+  if(confirm('Wipe all progress and XP?')){ localStorage.removeItem(SAVE_KEY); state = loadState(); lastLevelIdx=0; updateHUD(); go(0); }
+};
+document.getElementById('soundBtn').onclick = (e) => {
+  soundOn = !soundOn; e.target.textContent = soundOn?'🔊':'🔇'; if(soundOn) beep(880,0.08);
+};
+
+/* ---- boot --------------------------------------------------------------- */
+lastLevelIdx = levelFor(state.xp).idx;
+updateHUD(); buildNav(); go(0);
+</script>
+</body>
+</html>
